@@ -24,3 +24,4 @@ tgcrypto
 telegraph
 uwuify
 google-genai
+nekos.py
