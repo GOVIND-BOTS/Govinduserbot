@@ -206,22 +206,17 @@ async def padmin_animation(client: Client, message: Message):
     await _source_run(msg, animation_chars, 1, 20)
 
 
-CmdHelp("animations").add_command(
-    "deploy", None, "Play the original deployment animation."
-).add_command(
-    "wahack", None, "Play the original WhatsApp prank animation."
-).add_command(
-    "nehi", None, "Play the original text animation."
-).add_command(
-    "phub", None, "Play the original typing animation."
-).add_command(
-    "istar", None, "Play the original superstar animation."
-).add_command(
-    "kiler [text]", None, "Play the original commando animation."
-).add_command(
-    "repe", None, "Play the original train animation."
-).add_command(
-    "nikal", None, "Play the original ASCII animation."
-).add_command(
-    "padmin", None, "Play the original fake admin-promotion animation."
-).add()
+add_command_help(
+    "animations",
+    [
+        ["deploy", "Play the original deployment animation."],
+        ["wahack", "Play the original WhatsApp prank animation."],
+        ["nehi", "Play the original text animation."],
+        ["phub", "Play the original typing animation."],
+        ["istar", "Play the original superstar animation."],
+        ["kiler [text]", "Play the original commando animation."],
+        ["repe", "Play the original train animation."],
+        ["nikal", "Play the original ASCII animation."],
+        ["padmin", "Play the original fake admin-promotion animation."],
+    ],
+)
