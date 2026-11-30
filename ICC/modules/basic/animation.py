@@ -100,7 +100,7 @@ async def phase4(message):
         await asyncio.sleep(SLEEP)
 
 
-@Client.on_message(filters.command(["heart", "love"], ".") & filters.me)
+@Client.on_message(filters.command("heart", ".") & filters.me)
 async def hearts(client: Client, message: Message):
     await phase1(message)
     await asyncio.sleep(SLEEP * 3)
@@ -1474,24 +1474,6 @@ async def city_animation(client: Client, message: Message):
     ], 0.8)
 
 
-@Client.on_message(filters.command("hii", ".") & filters.me)
-async def hii_animation(client: Client, message: Message):
-    await _play_source_animation(message, [
-        "🌺✨✨🌺✨🌺🌺🌺\n🌺✨✨🌺✨✨🌺✨",
-        "🌺🌺🌺🌺✨✨🌺✨\n🌺✨✨🌺✨✨🌺✨",
-        "🌺✨✨🌺✨🌺🌺🌺\n☁️☁️☁️☁️☁️☁️",
-    ], 0.75)
-
-
-@Client.on_message(filters.command("cheer", ".") & filters.me)
-async def cheer_animation(client: Client, message: Message):
-    await _play_source_animation(message, [
-        "💐💐😉😊💐💐\n☕ Cheer Up 🍵",
-        "🍂 ✨ )) ✨ 🍂\n🍂┃ (( * ┣┓ 🍂",
-        "🍂┃*💗 ┣┛ 🍂\n🍂┗━━┛ 🍂",
-        "💐💐😌😚💐💐\n🎂 For YOU 🍰",
-    ], 0.8)
-
 
 @Client.on_message(filters.command("getwell", ".") & filters.me)
 async def getwell_animation(client: Client, message: Message):
@@ -1638,7 +1620,6 @@ add_command_help(
         ["hug", "To get A Hug Gifs anime."],
         ["hmm", "Get Random Hmmm."],
         ["wink", "To Get A Winking Gifs."],
-        ["love", "To Propose Someone."],
         ["loveyou", "It Will Send Random Emojis."],
 
         [
@@ -1684,7 +1665,6 @@ add_command_help(
         ["sexy", "Play a short stylish text animation."],
         ["lmoon", "Display moon-face ASCII art."],
         ["city", "Display animated city art."],
-        ["hii", "Display a greeting animation."],
         ["cheer", "Send a cheer-up animation."],
         ["getwell", "Send a get-well-soon animation."],
         ["switch", "Play a switch-on animation."],
