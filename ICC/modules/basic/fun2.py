@@ -170,18 +170,21 @@ async def ohh_fun(client: Client, message: Message):
 async def lovestory_fun(client: Client, message: Message):
     frames = [
         "1 ❤️ love story",
-        "  😐             😕 \n/👕\\         <👗\\ \n 👖               /|",
-        "  😉          😳 \n/👕\\       /👗\\ \n  👖            /|",
-        "  😚            😒 \n/👕\\         <👗> \n  👖             /|",
-        "  😍         ☺️ \n/👕\\      /👗\\ \n  👖          /|",
-        "  😍          😍 \n/👕\\       /👗\\ \n  👖           /|",
-        "  😘   😊 \n /👕\\/👗\\ \n   👖   /|",
-        "😳  😁 \n /|\\ /👙\\ \n /     / |",
-        "  😭      ☺️ \n  /|\\   /(👶)\\ \n  /!\\   / \\",
+        "  😐             😕 \\n/👕\\         <👗\\ \\n 👖               /|",
+        "  😉          😳 \\n/👕\\       /👗\\ \\n  👖            /|",
+        "  😚            😒 \\n/👕\\         <👗> \\n  👖             /|",
+        "  😍         ☺️ \\n/👕\\      /👗\\ \\n  👖          /|",
+        "  😍          😍 \\n/👕\\       /👗\\ \\n  👖           /|",
+        "  😘   😊 \\n /👕\\/👗\\ \\n   👖   /|",
+        "😳  😁 \\n /|\\ /👙\\ \\n /     / |",
+        "😈    /😰\\ \\n<|\\      👙 \\n /🍆    / |",
+        "😅 \\n/(),✊😮 \\n /\\         _/\\\\/|",
+        "😎 \\n/\\\\_,__😫 \\n  //    //       \\\\",
+        "😖 \\n/\\\\_,💦_😋  \\n  //         //        \\\\",
+        "  😭      ☺️ \\n  /|\\   /(👶)\\ \\n  /!\\   / \\ ",
         "The End 😂...",
     ]
     await _play(message, frames, 3, repeat=103, initial="Starting asf")
-
 
 @Client.on_message(filters.command("bf", ".") & filters.me)
 async def bf_fun(client: Client, message: Message):
