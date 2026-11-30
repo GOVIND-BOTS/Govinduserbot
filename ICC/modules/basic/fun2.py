@@ -97,7 +97,7 @@ async def pay_fun(client: Client, message: Message):
 █░███░█░▄▀█▀██▄▄▀▀█▀█▄░▄▄
 █░▀▀▀░█░█░░▀▀▀░█░▀▀▀▀▄█▀░
 ▀▀▀▀▀▀▀░▀▀░░▀░▀░░░▀▀░▀▀▀▀`"""
-    await _art(message, chr(96) + art + chr(96))
+    await _art(message, art)
 
 
 @Client.on_message(filters.command("climb", ".") & filters.me)
