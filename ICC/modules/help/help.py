@@ -1,7 +1,7 @@
 from pyrogram import Client, enums, filters
 from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup
 
-from ICC import app, CMD_HELP, ids
+from ICC import CMD_HELP, ids
 from config import OWNER_ID
 from ICC.helper.PyroHelpers import ReplyCheck
 
@@ -165,15 +165,21 @@ async def module_help(client: Client, message: Message):
             if not query:
                 return await message.reply_text("Usage: .help search <word>")
             text = _search_text(query, _search_help(query))
-            sent = await _send_help(client, message)
-            await _edit_help_message(sent, text, _detail_keyboard())
+            await message.reply_text(
+                text,
+                parse_mode=enums.ParseMode.MARKDOWN,
+                disable_web_page_preview=True,
+            )
             await message.delete()
             return
 
         module = next((name for name in CMD_HELP if _normalize(name) == _normalize(help_arg)), None)
         if module:
-            sent = await _send_help(client, message)
-            await _edit_help_message(sent, _module_text(module), _detail_keyboard())
+            await message.reply_text(
+                _module_text(module),
+                parse_mode=enums.ParseMode.MARKDOWN,
+                disable_web_page_preview=True,
+            )
             await message.delete()
             return
 
@@ -192,8 +198,11 @@ async def module_help(client: Client, message: Message):
                 )
             text = _search_text(help_arg, results)
 
-        sent = await _send_help(client, message)
-        await _edit_help_message(sent, text, _detail_keyboard())
+        await message.reply_text(
+            text,
+            parse_mode=enums.ParseMode.MARKDOWN,
+            disable_web_page_preview=True,
+        )
         await message.delete()
     except Exception as exc:
         await message.reply_text(
@@ -205,74 +214,6 @@ async def module_help(client: Client, message: Message):
 async def module_helper(client: Client, message: Message):
     return await module_help(client, message)
 
-
-def _detail_keyboard():
-    return InlineKeyboardMarkup([[
-        InlineKeyboardButton("‹ BACK TO HELP", callback_data="help_open"),
-        _owner_button(),
-        InlineKeyboardButton("CLOSE", callback_data="help_close"),
-    ]])
-
-async def _edit_help_message(message, text, keyboard):
-    if message.photo:
-        return await message.edit_caption(
-            caption=text,
-            parse_mode=enums.ParseMode.MARKDOWN,
-            reply_markup=keyboard,
-        )
-    return await message.edit_text(
-        text=text,
-        parse_mode=enums.ParseMode.MARKDOWN,
-        reply_markup=keyboard,
-        disable_web_page_preview=True,
-    )
-
-
-@app.on_callback_query(filters.regex(r"^help_(open|module|page):?|^help_close$"))
-async def help_menu_callback(client, callback_query):
-    user = callback_query.from_user
-    allowed = set(ids)
-    if OWNER_ID:
-        allowed.add(OWNER_ID)
-    if not user or (user.id not in allowed and not user.is_self):
-        return await callback_query.answer(
-            "This help menu is for the userbot owner.", show_alert=True
-        )
-
-    data = callback_query.data
-    if data == "help_close":
-        await callback_query.message.delete()
-        return await callback_query.answer("Help menu closed.")
-
-    if data == "help_open":
-        await _edit_help_message(
-            callback_query.message, _help_menu_text(), _help_keyboard(0)
-        )
-        return await callback_query.answer()
-
-    if data.startswith("help_page:"):
-        try:
-            page = int(data.split(":", 1)[1])
-        except ValueError:
-            page = 0
-        await _edit_help_message(
-            callback_query.message, _help_menu_text(), _help_keyboard(page)
-        )
-        return await callback_query.answer()
-
-    module = data.split(":", 1)[1]
-    if module not in CMD_HELP:
-        return await callback_query.answer("Module not found.", show_alert=True)
-
-    keyboard = InlineKeyboardMarkup([[
-        InlineKeyboardButton("‹ BACK TO HELP", callback_data="help_open"),
-        _owner_button(),
-        InlineKeyboardButton("CLOSE", callback_data="help_close"),
-    ]])
-    await _edit_help_message(
-        callback_query.message, _module_text(module), keyboard
-    )
-    await callback_query.answer()
 
 
 def add_command_help(module_name, commands):
