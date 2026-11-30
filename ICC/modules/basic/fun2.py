@@ -112,3 +112,9 @@ async def aag_fun(client: Client, message: Message):
     slash = chr(92)
     art = "😲💨  🔥\n/|" + slash + "     🔥🔥\n/ " + slash + "   🔥🔥🔥"
     await _art(message, chr(96) + art + chr(96))
+
+
+@Client.on_message(filters.command("work", ".") & filters.me)
+async def work_fun(client: Client, message: Message):
+    art = "📔📚           📚\n📓📚📖  😫  📚📚📓\n📕📚📚  📝  📗💻📘\n📖⁣📖📖📖📖📖📖📖📖"
+    await _art(message, chr(96) + art + chr(96))
