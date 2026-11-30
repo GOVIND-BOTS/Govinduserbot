@@ -164,3 +164,95 @@ async def ohh_fun(client: Client, message: Message):
         "´´´´´´´´████´´███´´´",
     ])
     await _art(message, chr(96) + art + chr(96))
+
+
+@Client.on_message(filters.command("lovestory", ".") & filters.me)
+async def lovestory_fun(client: Client, message: Message):
+    frames = [
+        "1 ❤️ love story",
+        "  😐             😕 \n/👕\\         <👗\\ \n 👖               /|",
+        "  😉          😳 \n/👕\\       /👗\\ \n  👖            /|",
+        "  😚            😒 \n/👕\\         <👗> \n  👖             /|",
+        "  😍         ☺️ \n/👕\\      /👗\\ \n  👖          /|",
+        "  😍          😍 \n/👕\\       /👗\\ \n  👖           /|",
+        "  😘   😊 \n /👕\\/👗\\ \n   👖   /|",
+        "😳  😁 \n /|\\ /👙\\ \n /     / |",
+        "  😭      ☺️ \n  /|\\   /(👶)\\ \n  /!\\   / \\",
+        "The End 😂...",
+    ]
+    await _play(message, frames, 3, repeat=103, initial="Starting asf")
+
+
+@Client.on_message(filters.command("bf", ".") & filters.me)
+async def bf_fun(client: Client, message: Message):
+    args = (message.text or "").split(maxsplit=1)
+    arg = args[1] if len(args) > 1 else None
+    if arg is None:
+        choice = random.randint(0, 3)
+        if choice == 0:
+            return await edit_or_reply(message, "┏━━━┓\n┃┏━━┛\n┃┗━━┓\n┃┏━━┛\n┃┃\n┗┛")
+        if choice == 1:
+            return await edit_or_reply(message, "╭━━━╮\n┃╭━━╯\n┃╰━━╮\n┃╭━━╯\n┃┃\n╰╯")
+        arg = "F"
+    output = ""
+    for line in [5, 1, 1, 4, 1, 1, 1]:
+        output += (arg * max(round(line / len(arg)), 1)) + "\n"
+    await edit_or_reply(message, chr(96) + output + chr(96))
+
+
+@Client.on_message(filters.command("session", ".") & filters.me)
+async def session_fun(client: Client, message: Message):
+    await edit_or_reply(
+        message,
+        "**telethon.errors.rpcerrorlist.AuthKeyDuplicatedError: The authorization key (session file) "
+        "was used under two different IP addresses simultaneously, and can no longer be used. "
+        "Use the same session exclusively, or use different sessions (caused by GetMessagesRequest)**",
+    )
+
+
+@Client.on_message(filters.command("ftext", ".") & filters.me)
+async def ftext_fun(client: Client, message: Message):
+    args = (message.text or "").split(maxsplit=1)
+    value = args[1] if len(args) > 1 else ""
+    if value:
+        art = "\n".join([
+            value * 8, value * 8, value * 2, value * 2, value * 2, value * 6,
+            value * 6, value * 2, value * 2, value * 2, value * 2, value * 2,
+        ])
+    else:
+        art = "╭━━━╮\n┃╭━━╯\n┃╰━━╮\n┃╭━━╯\n┃┃\n╰╯\n"
+    await edit_or_reply(message, art)
+
+
+@Client.on_message(filters.command("cat", ".") & filters.me)
+async def cat_fun(client: Client, message: Message):
+    await edit_or_reply(message, await asyncio.to_thread(nekos.textcat))
+
+
+@Client.on_message(filters.command("why", ".") & filters.me)
+async def why_fun(client: Client, message: Message):
+    await edit_or_reply(message, await asyncio.to_thread(nekos.why))
+
+
+@Client.on_message(filters.command("fact", ".") & filters.me)
+async def fact_fun(client: Client, message: Message):
+    await edit_or_reply(message, await asyncio.to_thread(nekos.fact))
+
+
+add_command_help("fun2", [
+    [".pat [reply/username]", "Send a random pat image, optionally with a caption."],
+    [".join", "Show the original joined ASCII art."],
+    [".pay", "Show the original payment ASCII art."],
+    [".climb", "Show the original climbing ASCII art."],
+    [".aag", "Show the original fire ASCII art."],
+    [".push", "Show the original pushing ASCII art."],
+    [".work", "Show the original work ASCII art."],
+    [".ohh", "Show the original long ASCII art."],
+    [".lovestory", "Play the source love-story animation."],
+    [".bf [text]", "Render the original F-style text art."],
+    [".session", "Show the original session error text."],
+    [".ftext [text]", "Render text in the original F-style block."],
+    [".cat", "Send random cat text art."],
+    [".why", "Send a random funny question."],
+    [".fact", "Send a random fact."],
+])
