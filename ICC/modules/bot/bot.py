@@ -4,6 +4,7 @@ from pyrogram import Client, filters
 from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
 
 from ICC import CMD_HELP, app
+from config import ALIVE_PIC
 from ICC.helper.data import Data
 from ICC.helper.inline import cb_wrapper, paginate_help
 from ICC import ids as users
@@ -50,11 +51,23 @@ def _new_module_caption(module):
 
 
 async def _edit_help(callback_query, caption, keyboard):
-    await app.edit_inline_caption(
-        callback_query.inline_message_id,
-        caption,
-        reply_markup=keyboard,
-    )
+    inline_message_id = callback_query.inline_message_id
+    if not inline_message_id:
+        raise RuntimeError("Help callback did not contain an inline_message_id.")
+
+    if ALIVE_PIC:
+        await app.edit_inline_caption(
+            inline_message_id,
+            caption,
+            reply_markup=keyboard,
+        )
+    else:
+        await app.edit_inline_text(
+            inline_message_id,
+            caption,
+            reply_markup=keyboard,
+            disable_web_page_preview=True,
+        )
 
 
 @Client.on_callback_query()
@@ -91,7 +104,7 @@ async def _callbacks(_, callback_query: CallbackQuery):
     if query == "help_close":
         if callback_query.from_user.id not in users:
             return await callback_query.answer("This help menu is for connected users.", show_alert=True)
-        await app.edit_inline_caption(callback_query.inline_message_id, "<b>ICC USERBOT — HELP MENU CLOSED</b>")
+        await _edit_help(callback_query, "<b>ICC USERBOT — HELP MENU CLOSED</b>", None)
         return await callback_query.answer("Help menu closed.")
 
     # Legacy inline menu callbacks retained for older messages.
