@@ -80,3 +80,35 @@ async def join_fun(client: Client, message: Message):
 ┓┓┓┓┓┃
 ┓┓┓┓┓┃`"""
     await _art(message, art)
+
+
+@Client.on_message(filters.command("pay", ".") & filters.me)
+async def pay_fun(client: Client, message: Message):
+    art = """`█▀▀▀▀▀█░▀▀░░░█░░░░█▀▀▀▀▀█
+█░███░█░█▄░█▀▀░▄▄░█░███░█
+█░▀▀▀░█░▀█▀▀▄▀█▀▀░█░▀▀▀░█
+▀▀▀▀▀▀▀░▀▄▀▄▀▄█▄▀░▀▀▀▀▀▀▀
+█▀█▀▄▄▀░█▄░░░▀▀░▄█░▄▀█▀░▀
+░█▄▀░▄▀▀░░░▄▄▄█░▀▄▄▄▀▄▄▀▄
+░░▀█░▀▀▀▀▀▄█░▄░████ ██▀█▄
+▄▀█░░▄▀█▀█▀░█▄▀░▀█▄██▀░█▄
+░░▀▀▀░▀░█▄▀▀▄▄░▄█▀▀▀█░█▀▀
+█▀▀▀▀▀█░░██▀█░░▄█░▀░█▄░██
+█░███░█░▄▀█▀██▄▄▀▀█▀█▄░▄▄
+█░▀▀▀░█░█░░▀▀▀░█░▀▀▀▀▄█▀░
+▀▀▀▀▀▀▀░▀▀░░▀░▀░░░▀▀░▀▀▀▀`"""
+    await _art(message, chr(96) + art + chr(96))
+
+
+@Client.on_message(filters.command("climb", ".") & filters.me)
+async def climb_fun(client: Client, message: Message):
+    slash = chr(92)
+    art = "😏/" + "\n /▌ \n/ " + slash + "n████\n" + "╬╬\n" * 6 + "╬╬" + slash + "😦\n╬╬/▌\n╬╬/" + slash
+    await _art(message, chr(96) + art + chr(96))
+
+
+@Client.on_message(filters.command("aag", ".") & filters.me)
+async def aag_fun(client: Client, message: Message):
+    slash = chr(92)
+    art = "😲💨  🔥\n/|" + slash + "     🔥🔥\n/ " + slash + "   🔥🔥🔥"
+    await _art(message, chr(96) + art + chr(96))
