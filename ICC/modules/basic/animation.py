@@ -1580,31 +1580,51 @@ async def squ_animation(client: Client, message: Message):
 
 
 
-# Frames used by the short rotating animoji commands.
+# Frames used by the rotating animoji commands.
+# Keep the dictionary above the decorator so it exists when Pyrogram registers it.
 ANIMOJI_FRAMES = {
-    "think": ["🤔", "🤔..", "🤔....", "💭", "🤔"],
-    "lmao": ["😂", "🤣", "😂🤣", "💀", "😂"],
-    "nothappy": ["😐", "🙁", "😒", "😔", "😐"],
-    "clock": ["🕐", "🕑", "🕒", "🕓", "🕔", "🕕"],
-    "earth": ["🌍", "🌎", "🌏", "🌍"],
+    "think": ["🤔", "🧐", "🤨", "😐", "😑", "😶", "🙄", "😒", "🤦", "🤷"],
+    "lmao": ["😂", "🤣", "😹", "😆", "😅", "😁", "😄", "😃", "😀", "😂"],
+    "nothappy": ["😊", "🙂", "😐", "😕", "🙁", "☹️", "😞", "😔", "😟", "😣"],
+    "clock": ["🕐", "🕑", "🕒", "🕓", "🕔", "🕕", "🕖", "🕗", "🕘", "🕙", "🕚", "🕛"],
+    "earth": ["🌍", "🌎", "🌏", "🌐", "🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"],
     "moon": ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"],
-    "tmoon": ["🌙", "🌛", "🌜", "🌙"],
-    "anim": ["🐱", "🐈", "🐾", "🐈‍⬛", "🐱"],
-    "theart": ["💗", "💓", "💖", "💕", "💞", "💗"],
-    "fnl": ["🌸", "🌼", "🌺", "🌻", "🌷"],
-    "gsg": ["✨", "⭐", "🌟", "💫", "✨"],
+    "tmoon": ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘", "🌙", "🌚", "🌝"],
+    "smoon": ["🌑🌑🌑", "🌒🌒🌒", "🌓🌓🌓", "🌔🌔🌔", "🌕🌕🌕", "🌖🌖🌖", "🌗🌗🌗", "🌘🌘🌘"],
+    "anim": ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇"],
+    "theart": ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💖", "💗", "💓"],
+    "hart": ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎"],
+    "muah": ["😘", "😗", "😙", "😚", "😽", "😻", "💋", "❤️"],
+    "gym": ["🏋️", "🤸", "🏃", "🧘", "💪", "🔥"],
+    "fnl": ["🏻", "🏼", "🏽", "🏾", "🏿"],
+    "gsg": ["5️⃣", "4️⃣", "3️⃣", "2️⃣", "1️⃣", "0️⃣", "💥"],
+    "kiss": ["😘", "😗", "😙", "😚", "😽", "😻", "💋"],
+    "sux": ["😘", "😗", "😙", "😚", "😻"],
+    "hand": ["👋", "🤚", "🖐", "✋", "🖖", "👌", "🤏", "✌️", "🤞", "🤟", "🤘", "🤙"],
+    "monkey": ["🙈", "🙉", "🙊", "🐵", "🐒"],
 }
+
 
 # Harmless fun commands ported from the supplied Telethon snippet.
 @Client.on_message(filters.command(list(ANIMOJI_FRAMES), ".") & filters.me)
 async def animoji_rotations(client: Client, message: Message):
-    command = (message.command[0] if getattr(message, "command", None) else "").lower()
+    command = (
+        message.command[0].split("@", 1)[0].lower()
+        if getattr(message, "command", None)
+        else ""
+    )
     frames = ANIMOJI_FRAMES.get(command)
     if not frames:
         return
-    # Keep the original rotating-text feel while avoiding excessive edit requests.
-    repeats = 12 if command in {"think", "lmao", "nothappy", "clock", "earth", "moon", "tmoon", "anim", "theart"} else 6
-    delay = 0.35 if command == "nothappy" else (0.5 if command in {"fnl", "gsg"} else 0.2)
+
+    repeats = 12 if command in {
+        "think", "lmao", "nothappy", "clock", "earth", "moon",
+        "tmoon", "anim", "theart", "hart", "muah", "kiss", "sux",
+        "hand", "monkey", "smoon",
+    } else 6
+    delay = 0.35 if command == "nothappy" else (
+        0.5 if command in {"fnl", "gsg"} else 0.2
+    )
     await _play_icc_animation(message, frames * repeats, delay=delay)
 
 @Client.on_message(filters.command("ccry", ".") & filters.me)
