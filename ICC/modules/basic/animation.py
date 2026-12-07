@@ -1580,6 +1580,21 @@ async def squ_animation(client: Client, message: Message):
 
 
 
+# Frames used by the short rotating animoji commands.
+ANIMOJI_FRAMES = {
+    "think": ["🤔", "🤔..", "🤔....", "💭", "🤔"],
+    "lmao": ["😂", "🤣", "😂🤣", "💀", "😂"],
+    "nothappy": ["😐", "🙁", "😒", "😔", "😐"],
+    "clock": ["🕐", "🕑", "🕒", "🕓", "🕔", "🕕"],
+    "earth": ["🌍", "🌎", "🌏", "🌍"],
+    "moon": ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"],
+    "tmoon": ["🌙", "🌛", "🌜", "🌙"],
+    "anim": ["🐱", "🐈", "🐾", "🐈‍⬛", "🐱"],
+    "theart": ["💗", "💓", "💖", "💕", "💞", "💗"],
+    "fnl": ["🌸", "🌼", "🌺", "🌻", "🌷"],
+    "gsg": ["✨", "⭐", "🌟", "💫", "✨"],
+}
+
 # Harmless fun commands ported from the supplied Telethon snippet.
 @Client.on_message(filters.command(list(ANIMOJI_FRAMES), ".") & filters.me)
 async def animoji_rotations(client: Client, message: Message):
