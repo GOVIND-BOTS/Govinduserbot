@@ -1606,7 +1606,11 @@ ANIMOJI_FRAMES = {
 
 
 # Harmless fun commands ported from the supplied Telethon snippet.
-@Client.on_message(filters.command(list(ANIMOJI_FRAMES), ".") & filters.me)
+@Client.on_message(filters.command([
+    "think", "lmao", "nothappy", "clock", "earth", "moon", "tmoon",
+    "smoon", "anim", "theart", "hart", "muah", "gym", "fnl", "gsg",
+    "kiss", "sux", "hand", "monkey",
+], ".") & filters.me)
 async def animoji_rotations(client: Client, message: Message):
     command = (
         message.command[0].split("@", 1)[0].lower()
