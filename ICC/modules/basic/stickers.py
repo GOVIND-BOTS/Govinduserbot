@@ -61,7 +61,9 @@ async def add_text_img(image_path, text):
     if top_lines:
         y = 10
         for line in top_lines:
-            line_width, line_height = font.getsize(line)
+            line_box = font.getbbox(line)
+            line_width = line_box[2] - line_box[0]
+            line_height = line_box[3] - line_box[1]
             x = (image_width - line_width) / 2
             draw.text(
                 (x, y),
@@ -139,7 +141,7 @@ async def resize_media(media: str, video: bool, fast_forward: bool) -> str:
                 cmd_f = f"-filter:v scale={width}:{height}"
         else:
             cmd_f = f"-filter:v scale={width}:{height}"
-        fps_ = float(info_["frame_rate"])
+        fps_ = float(video_track.frame_rate or 30)
         fps_cmd = "-r 30 " if fps_ > 30 else ""
         cmd = (
             f"ffmpeg -y -i {shlex.quote(media)} {cmd_f} "
@@ -157,7 +159,8 @@ async def resize_media(media: str, video: bool, fast_forward: bool) -> str:
     scale = maxsize / max(image.width, image.height)
     new_size = (int(image.width * scale), int(image.height * scale))
 
-    image = image.resize(new_size, Image.LANCZOS)
+    resampling = getattr(Image, "Resampling", Image)
+    image = image.resize(new_size, resampling.LANCZOS)
     resized_photo = "sticker.png"
     image.save(resized_photo)
     os.remove(media)
@@ -501,7 +504,8 @@ async def tinying(client: Client, message: Message):
             bb = (b * 100) - 50
             xxx = 200 + 5 * aa
             yyy = 200 + 5 * bb
-        k = im.resize((int(xxx), int(yyy)))
+        resampling = getattr(Image, "Resampling", Image)
+        k = im.resize((int(xxx), int(yyy)), resampling.LANCZOS)
         k.save("k.png", format="PNG", optimize=True)
         im2 = Image.open("k.png")
         back_im = im1.copy()
