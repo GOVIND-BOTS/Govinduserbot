@@ -6,6 +6,7 @@ from sys import version as pyver
 from pyrogram import Client
 from pyrogram import __version__ as pyrover
 from pyrogram.enums import ParseMode
+from pyrogram.raw.types import KeyboardButtonStyle
 from pyrogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -37,20 +38,22 @@ async def get_readable_time(seconds: int) -> str:
 
 def _alive_keyboard():
     return InlineKeyboardMarkup([
-        [InlineKeyboardButton("✦ HELP MENU ✦", callback_data="help_open")],
+        [InlineKeyboardButton("✦ HELP MENU ✦", callback_data="help_open", style=KeyboardButtonStyle(bg_primary=True))],
         [
             InlineKeyboardButton(
                 "OWNER",
                 url=f"tg://user?id={OWNER_ID}" if OWNER_ID else "https://t.me/govindofficialmp",
+                style=KeyboardButtonStyle(bg_success=True),
             ),
             InlineKeyboardButton(
                 "SOURCE CODE",
                 url=REPO_URL or "https://github.com/GOVIND-BOTS/Govinduserbot",
+                style=KeyboardButtonStyle(bg_primary=True),
             ),
         ],
         [
-            InlineKeyboardButton("SUPPORT GROUP", url="https://t.me/GOVIND_BOTS"),
-            InlineKeyboardButton("UPDATES", url="https://t.me/govindofficialmp"),
+            InlineKeyboardButton("SUPPORT GROUP", url="https://t.me/GOVIND_BOTS", style=KeyboardButtonStyle(bg_primary=True)),
+            InlineKeyboardButton("UPDATES", url="https://t.me/govindofficialmp", style=KeyboardButtonStyle(bg_primary=True)),
         ],
     ])
 
