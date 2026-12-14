@@ -90,7 +90,7 @@ async def set_chat_photo(client: Client, message: Message):
     can_change_admin = zuzu.can_change_info
     can_change_member = message.chat.permissions.can_change_info
     if not (can_change_admin or can_change_member):
-        await message.edit_text("You don't have enough permission")
+        return await message.edit_text("You don't have enough permission")
     if message.reply_to_message:
         if message.reply_to_message.photo:
             await client.set_chat_photo(
@@ -129,7 +129,7 @@ async def member_ban(client: Client, message: Message):
         f"**Banned User:** {mention}\n"
         f"**Banned By:** {message.from_user.mention if message.from_user else 'Anon'}\n"
     )
-    if message.command[0][0] == "d":
+    if message.command[0][0] == "d" and message.reply_to_message:
         await message.reply_to_message.delete()
     if reason:
         msg += f"**Reason:** {reason}"
@@ -150,8 +150,10 @@ async def member_unban(client: Client, message: Message):
 
     if len(message.command) == 2:
         user = message.text.split(None, 1)[1]
-    elif len(message.command) == 1 and reply:
-        user = message.reply_to_message.from_user.id
+    elif len(message.command) == 1 and reply and reply.from_user:
+        user = reply.from_user.id
+    elif reply and reply.sender_chat:
+        return await rd.edit("You cannot unban a channel.")
     else:
         return await rd.edit(
             "Provide a username or reply to a user's message to unban."
@@ -262,10 +264,10 @@ async def kick_user(client: Client, message: Message):
 )
 async def promotte(client: Client, message: Message):
     user_id = await extract_user(message)
-    umention = (await client.get_users(user_id)).mention
     rd = await message.edit_text("`Processing...`")
     if not user_id:
         return await rd.edit("I can't find that user.")
+    umention = (await client.get_users(user_id)).mention
     bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
     if not bot.can_promote_members:
         return await rd.edit("I don't have enough permissions")
@@ -309,6 +311,9 @@ async def demote(client: Client, message: Message):
         return await rd.edit("I can't find that user.")
     if user_id == client.me.id:
         return await rd.edit("I can't demote myself.")
+    bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
+    if not bot.can_promote_members:
+        return await rd.edit("I don't have enough permissions")
     await message.chat.promote_member(
         user_id,
         privileges=ChatPrivileges(
