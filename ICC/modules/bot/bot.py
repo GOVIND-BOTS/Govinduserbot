@@ -191,7 +191,7 @@ async def reopen_in_cb(_, callback_query: CallbackQuery):
     )
 
 
-@app.on_callback_query(filters.regex(r"^helpme_prev\\((.+?)\\)$"))
+@app.on_callback_query(filters.regex(r"^helpme_prev\((\d+)\)$"))
 @cb_wrapper
 async def on_plug_prev_in_cb(_, callback_query: CallbackQuery):
     current_page_number = int(callback_query.matches[0].group(1))
@@ -203,7 +203,7 @@ async def on_plug_prev_in_cb(_, callback_query: CallbackQuery):
     )
 
 
-@app.on_callback_query(filters.regex(r"^helpme_next\\((.+?)\\)$"))
+@app.on_callback_query(filters.regex(r"^helpme_next\((\d+)\)$"))
 @cb_wrapper
 async def on_plug_next_in_cb(_, callback_query: CallbackQuery):
     current_page_number = int(callback_query.matches[0].group(1))
