@@ -24,7 +24,7 @@ async def adminlist(client: Client, message: Message):
     admin = []
     badmin = []
     async for a in client.get_chat_members(
-        message.chat.id, filter=enums.ChatMembersFilter.ADMINISTRATORS
+        chat, filter=enums.ChatMembersFilter.ADMINISTRATORS
     ):
         try:
             nama = a.user.first_name + " " + a.user.last_name
@@ -47,7 +47,7 @@ async def adminlist(client: Client, message: Message):
     for x in creator:
         teks += "│ • {}\n".format(x)
         if len(teks) >= 4096:
-            await message.reply(message.chat.id, teks, reply_to_message_id=replyid)
+            await client.send_message(message.chat.id, teks, reply_to_message_id=replyid)
             teks = ""
             toolong = True
     teks += "╞══「 {} Human Administrator 」\n".format(len(admin))
