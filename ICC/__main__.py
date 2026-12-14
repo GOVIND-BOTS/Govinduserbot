@@ -8,9 +8,16 @@ from ICC import clients, app, ids
 async def start_bot():
     await app.start()
     print("LOG: Founded Bot token Booting..")
+    failed_modules = []
     for all_module in ALL_MODULES:
-        importlib.import_module("ICC.modules" + all_module)
-        print(f"Successfully Imported {all_module} 💥")
+        try:
+            importlib.import_module("ICC.modules" + all_module)
+            print(f"Successfully Imported {all_module} 💥")
+        except Exception as exc:
+            failed_modules.append((all_module, type(exc).__name__, str(exc)))
+            print(f"MODULE IMPORT FAILED: {all_module} | {type(exc).__name__}: {exc}")
+    if failed_modules:
+        print(f"WARNING: {len(failed_modules)} module(s) failed to load. See errors above.")
     for cli in clients:
         try:
             await cli.start()
