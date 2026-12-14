@@ -78,7 +78,9 @@ async def add_text_img(image_path, text):
     if bottom_lines:
         y = image_height - char_height * len(bottom_lines) - 15
         for line in bottom_lines:
-            line_width, line_height = font.getsize(line)
+            line_box = font.getbbox(line)
+            line_width = line_box[2] - line_box[0]
+            line_height = line_box[3] - line_box[1]
             x = (image_width - line_width) / 2
             draw.text(
                 (x, y),
