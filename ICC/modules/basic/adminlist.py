@@ -61,7 +61,7 @@ async def adminlist(client: Client, message: Message):
     for x in badmin:
         teks += "│ • {}\n".format(x)
         if len(teks) >= 4096:
-            await message.reply(message.chat.id, teks, reply_to_message_id=replyid)
+            await client.send_message(message.chat.id, teks, reply_to_message_id=replyid)
             teks = ""
             toolong = True
     teks += "╘══「 Total {} Admins 」".format(totaladmins)
