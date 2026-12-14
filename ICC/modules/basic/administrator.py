@@ -197,8 +197,7 @@ async def pin_message(client: Client, message):
 async def mute(client: Client, message: Message):
     user_id, reason = await extract_user_and_reason(message)
     rd = await message.edit_text("`Processing...`")
-    bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
-    if not bot.can_restrict_members:
+    if not await _has_admin_right(client, message.chat.id, "can_restrict_members"):
         return await rd.edit("I don't have enough permissions")
     if not user_id:
         return await rd.edit("I can't find that user.")
@@ -224,8 +223,7 @@ async def mute(client: Client, message: Message):
 async def unmute(client: Client, message: Message):
     user_id = await extract_user(message)
     rd = await message.edit_text("`Processing...`")
-    bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
-    if not bot.can_restrict_members:
+    if not await _has_admin_right(client, message.chat.id, "can_restrict_members"):
         return await rd.edit("I don't have enough permissions")
     if not user_id:
         return await rd.edit("I can't find that user.")
@@ -238,8 +236,7 @@ async def unmute(client: Client, message: Message):
 async def kick_user(client: Client, message: Message):
     user_id, reason = await extract_user_and_reason(message)
     rd = await message.edit_text("`Processing...`")
-    bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
-    if not bot.can_restrict_members:
+    if not await _has_admin_right(client, message.chat.id, "can_restrict_members"):
         return await rd.edit("I don't have enough permissions")
     if not user_id:
         return await rd.edit("I can't find that user.")
