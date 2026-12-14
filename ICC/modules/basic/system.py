@@ -20,6 +20,6 @@ async def system_info(_, message):
                       f"**RAM:** `{vm.used / 1024**3:.2f}/{vm.total / 1024**3:.2f} GB ({vm.percent}%)`"])
     except ImportError:
         lines.append("Install psutil for CPU and RAM statistics.")
-    await message.edit("\\n".join(lines))
+    await message.edit_text("\n".join(lines))
 
 add_command_help("system", [[".spc", "Show basic system and runtime information."], [".sysd", "Show basic system and runtime information."]])
