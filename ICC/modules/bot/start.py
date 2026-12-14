@@ -1,5 +1,6 @@
 from pyrogram import Client, filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from pyrogram.raw.types import KeyboardButtonStyle
 
 from config import OWNER_ID, ALIVE_PIC
 from ICC import app, API_ID, API_HASH, clients, ids
@@ -15,8 +16,8 @@ START_TEXT = (
 @app.on_message(filters.user(OWNER_ID) & filters.command("start"))
 async def hello(client, message):
     buttons = InlineKeyboardMarkup([
-        [InlineKeyboardButton("Updates Channel", url="https://t.me/GOVIND_USERBOT_UPDATE")],
-        [InlineKeyboardButton("Support Group", url="https://t.me/GOVIND_MP_USERBOT_SPPORT")],
+        [InlineKeyboardButton("Updates Channel", url="https://t.me/GOVIND_USERBOT_UPDATE", style=KeyboardButtonStyle(bg_primary=True))],
+        [InlineKeyboardButton("Support Group", url="https://t.me/GOVIND_MP_USERBOT_SPPORT", style=KeyboardButtonStyle(bg_success=True))],
     ])
     if ALIVE_PIC:
         await client.send_photo(message.chat.id, ALIVE_PIC, caption=START_TEXT, reply_markup=buttons)
