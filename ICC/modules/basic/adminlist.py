@@ -93,14 +93,19 @@ async def report_admin(client: Client, message: Message):
                 admin.append(mention_html(a.user.id, "\u200b"))
     if message.reply_to_message:
         if text:
-            teks = "{}".format(text)
+            teks = html.escape(text)
         else:
-            teks = "{} reported to admins.".format(
-                mention_html(
-                    message.reply_to_message.from_user.id,
-                    message.reply_to_message.from_user.first_name,
+            reported = message.reply_to_message
+            if reported.from_user:
+                reporter = mention_html(
+                    reported.from_user.id,
+                    reported.from_user.first_name or "User",
                 )
-            )
+            elif reported.sender_chat:
+                reporter = html.escape(reported.sender_chat.title or "Channel")
+            else:
+                reporter = "A user"
+            teks = f"{reporter} reported a message to admins."
     else:
         if text:
             teks = "{}".format(html.escape(text))
