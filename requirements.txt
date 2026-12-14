@@ -11,7 +11,7 @@ heroku3
 requests<3
 motor==3.0.0
 opencv-python-headless
-pyrofork==2.3.69
+pyrogrammod==2.4.1
 pymongo==4.3.2
 python-dotenv
 pymediainfo
