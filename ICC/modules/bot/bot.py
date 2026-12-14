@@ -2,7 +2,7 @@ import traceback
 
 from pyrogram import Client, filters
 from pyrogram.enums import ParseMode
-from pyrogram.raw.types import KeyboardButtonStyle
+from pyrogram.types import KeyboardButtonStyle
 from html import escape
 from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
 
