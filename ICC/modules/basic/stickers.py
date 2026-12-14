@@ -37,7 +37,7 @@ async def add_text_img(image_path, text):
     stroke_width = 1
 
     if ";" in text:
-        upper_text, lower_text = text.split(";")
+        upper_text, lower_text = text.split(";", 1)
     else:
         upper_text = text
         lower_text = ""
@@ -51,8 +51,10 @@ async def add_text_img(image_path, text):
     )
     draw = ImageDraw.Draw(img)
 
-    char_width, char_height = font.getsize("A")
-    chars_per_line = image_width // char_width
+    char_box = font.getbbox("A")
+    char_width = max(1, char_box[2] - char_box[0])
+    char_height = max(1, char_box[3] - char_box[1])
+    chars_per_line = max(1, image_width // char_width)
     top_lines = textwrap.wrap(upper_text, width=chars_per_line)
     bottom_lines = textwrap.wrap(lower_text, width=chars_per_line)
 
@@ -108,11 +110,16 @@ async def bash(cmd):
 
 async def resize_media(media: str, video: bool, fast_forward: bool) -> str:
     if video:
-        info_ = Media_Info.data(media)
-        width = info_["pixel_sizes"][0]
-        height = info_["pixel_sizes"][1]
-        sec = info_["duration_in_ms"]
-        s = round(float(sec)) / 1000
+        media_info = MediaInfo.parse(media)
+        video_track = next(
+            (track for track in media_info.tracks if track.track_type == "Video"),
+            None,
+        )
+        if not video_track or not video_track.width or not video_track.height:
+            raise RuntimeError("Could not read video dimensions.")
+        width = int(video_track.width)
+        height = int(video_track.height)
+        s = max(0.1, float(video_track.duration or 3000) / 1000)
 
         if height == width:
             height, width = 512, 512
@@ -134,8 +141,14 @@ async def resize_media(media: str, video: bool, fast_forward: bool) -> str:
             cmd_f = f"-filter:v scale={width}:{height}"
         fps_ = float(info_["frame_rate"])
         fps_cmd = "-r 30 " if fps_ > 30 else ""
-        cmd = f"ffmpeg -i {media} {cmd_f} -ss 00:00:00 -to 00:00:03 -an -c:v libvpx-vp9 {fps_cmd}-fs 256K {resized_video}"
-        _, error, __, ___ = await run_cmd(cmd)
+        cmd = (
+            f"ffmpeg -y -i {shlex.quote(media)} {cmd_f} "
+            f"-ss 00:00:00 -to 00:00:03 -an -c:v libvpx-vp9 "
+            f"{fps_cmd}-fs 256K {shlex.quote(resized_video)}"
+        )
+        _, error = await bash(cmd)
+        if not os.path.isfile(resized_video):
+            raise RuntimeError(error[-500:] or "FFmpeg could not create the sticker video.")
         os.remove(media)
         return resized_video
 
@@ -224,12 +237,14 @@ async def kang(client: Client, message: Message):
         await um.edit("**Please Reply to Photo/GIF/Sticker Media!**")
         return
     if media_:
-        args = get_arg(message)
+        args = get_arg(message).split(maxsplit=1)
         pack = 1
         if len(args) == 2:
-            emoji_, pack = args
+            emoji_ = args[0]
+            if args[1].isdigit():
+                pack = int(args[1])
         elif len(args) == 1:
-            if args[0].isnumeric():
+            if args[0].isdigit():
                 pack = int(args[0])
             else:
                 emoji_ = args[0]
@@ -291,7 +306,7 @@ async def kang(client: Client, message: Message):
                 await client.unblock_user("stickers")
                 await client.send_message("stickers", "/addsticker")
             except Exception as e:
-                return await Man.edit(f"**ERROR:** `{e}`")
+                return await um.edit(f"**ERROR:** `{e}`")
             await asyncio.sleep(2)
             await client.send_message("stickers", packname)
             await asyncio.sleep(2)
@@ -433,7 +448,7 @@ async def cb_sticker(client: Client, message: Message):
     query = get_text(message)
     if not query:
         return await message.edit_text("**Enter the name of the Sticker Pack!**")
-    xx = await message.edit_text(message, "`Searching sticker packs...`")
+    xx = await message.edit_text("`Searching sticker packs...`")
     text = requests.get(f"https://combot.org/telegram/stickers?q={query}").text
     soup = bs(text, "lxml")
     results = soup.find_all("div", {"class": "sticker-pack__header"})
@@ -468,8 +483,11 @@ async def tinying(client: Client, message: Message):
         os.remove("json.json")
     elif ik.endswith((".gif", ".mp4")):
         iik = cv2.VideoCapture(ik)
-        busy = iik.read()
-        cv2.imwrite("i.png", busy)
+        success, frame = iik.read()
+        iik.release()
+        if not success:
+            return await tex.edit("Could not read the video frame.")
+        cv2.imwrite("i.png", frame)
         fil = "i.png"
         im = Image.open(fil)
         z, d = im.size
@@ -532,7 +550,7 @@ async def memify(client: Client, message: Message):
         return
     reply_message = message.reply_to_message
     if not reply_message.media:
-        await message.text("**Please Reply to photo or sticker!**")
+        await message.edit_text("**Please Reply to photo or sticker!**")
         return
     file = await client.download_media(reply_message)
     mm = await message.edit_text("`Processing . . .`")
