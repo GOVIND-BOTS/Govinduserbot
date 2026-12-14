@@ -26,6 +26,7 @@ async def send_music(bot: Client, message: Message):
 
     status = await message.edit_text("Searching for the song…")
     saved_message_id = None
+    succeeded = False
     try:
         results = await bot.get_inline_bot_results("deezermusicbot", song_name)
         if not results or not results.results:
@@ -59,6 +60,7 @@ async def send_music(bot: Client, message: Message):
             reply_to_message_id=ReplyCheck(message),
         )
         await status.delete()
+        succeeded = True
     except Exception as exc:
         await status.edit_text(
             f"Music search failed: {type(exc).__name__}: {str(exc)[:250]}"
@@ -69,10 +71,11 @@ async def send_music(bot: Client, message: Message):
                 await bot.delete_messages("me", saved_message_id)
             except Exception:
                 pass
-        try:
-            await message.delete()
-        except Exception:
-            pass
+        if succeeded:
+            try:
+                await message.delete()
+            except Exception:
+                pass
 
 
 add_command_help("music", [[
