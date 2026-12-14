@@ -166,18 +166,32 @@ def _search_text(query, results):
 
 
 async def _send_help(client, message):
-    assistant = await app.get_me()
-    if not assistant.username:
-        raise RuntimeError("Assistant bot must have a public username.")
-    results = await client.get_inline_bot_results(assistant.username, "helper")
-    if not results.results:
-        raise RuntimeError("Assistant bot returned no Help Menu result.")
-    return await client.send_inline_bot_result(
-        chat_id=message.chat.id,
-        query_id=results.query_id,
-        result_id=results.results[0].id,
-        reply_to_message_id=ReplyCheck(message),
-    )
+    """Prefer the inline help card, but keep .help usable without inline mode."""
+    try:
+        assistant = await app.get_me()
+        if not assistant.username:
+            raise RuntimeError("Assistant bot must have a public username.")
+        results = await client.get_inline_bot_results(assistant.username, "helper")
+        if not results.results:
+            raise RuntimeError("Assistant bot returned no Help Menu result.")
+        return await client.send_inline_bot_result(
+            chat_id=message.chat.id,
+            query_id=results.query_id,
+            result_id=results.results[0].id,
+            reply_to_message_id=ReplyCheck(message),
+        )
+    except Exception as inline_error:
+        # A normal message with the same callback keyboard is a safe fallback.
+        return await client.send_message(
+            chat_id=message.chat.id,
+            text=(
+                _help_menu_text()
+                + "\n\nInline Help is unavailable; use the buttons below."
+            ),
+            reply_to_message_id=ReplyCheck(message),
+            reply_markup=_help_keyboard(0),
+            disable_web_page_preview=True,
+        )
 
 
 @Client.on_message(filters.command(["help", "helpme"], ".") & filters.me)
