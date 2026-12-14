@@ -54,25 +54,39 @@ def _new_module_caption(module):
 
 
 async def _edit_help(callback_query, caption, keyboard):
+    """Edit either an inline result or a regular message fallback."""
     inline_message_id = callback_query.inline_message_id
-    if not inline_message_id:
-        raise RuntimeError("Help callback did not contain an inline_message_id.")
-
-    if ALIVE_PIC:
-        await app.edit_inline_caption(
-            inline_message_id,
-            caption,
-            reply_markup=keyboard,
-            parse_mode=ParseMode.HTML,
-        )
-    else:
-        await app.edit_inline_text(
+    if inline_message_id:
+        if ALIVE_PIC:
+            return await app.edit_inline_caption(
+                inline_message_id,
+                caption,
+                reply_markup=keyboard,
+                parse_mode=ParseMode.HTML,
+            )
+        return await app.edit_inline_text(
             inline_message_id,
             caption,
             reply_markup=keyboard,
             disable_web_page_preview=True,
             parse_mode=ParseMode.HTML,
         )
+
+    message = callback_query.message
+    if message is None:
+        raise RuntimeError("Help callback has no editable message.")
+    if message.photo or message.video or message.document or message.animation:
+        return await message.edit_caption(
+            caption,
+            reply_markup=keyboard,
+            parse_mode=ParseMode.HTML,
+        )
+    return await message.edit_text(
+        caption,
+        reply_markup=keyboard,
+        disable_web_page_preview=True,
+        parse_mode=ParseMode.HTML,
+    )
 
 
 @Client.on_callback_query(group=1)
