@@ -1,9 +1,9 @@
+import asyncio
 import time
 from datetime import datetime
 
 import speedtest
 from pyrogram import Client, filters
-from pyrogram.raw import functions
 from pyrogram.types import Message
 
 from ICC import StartTime, app, SUDO_USER
@@ -23,43 +23,36 @@ class WWW:
 
     NearestDC = "Country: `{}`\n" "Nearest Datacenter: `{}`\n" "This Datacenter: `{}`"
 
+def _run_speedtest():
+    tester = speedtest.Speedtest()
+    tester.get_best_server()
+    tester.download()
+    tester.upload()
+    return tester.results.dict()
+
+
 @Client.on_message(
     filters.command(["speedtest"], ".") & (filters.me | filters.user(SUDO_USER))
 )
 async def speed_test(client: Client, message: Message):
-    new_msg = await message.reply_text("`Running speed test . . .`")
+    status = await message.reply_text("Running speed test…")
     try:
-       await message.delete()
-    except:
-       pass
-    spd = speedtest.Speedtest()
-
-    new_msg = await new_msg.edit(
-        f"`{new_msg.text}`\n" "`Getting best server based on ping . . .`"
-    )
-    spd.get_best_server()
-
-    new_msg = await new_msg.edit(f"`{new_msg.text}`\n" "`Testing download speed . . .`")
-    spd.download()
-
-    new_msg = await new_msg.edit(f"`{new_msg.text}`\n" "`Testing upload speed . . .`")
-    spd.upload()
-
-    new_msg = await new_msg.edit(
-        f"`{new_msg.text}`\n" "`Getting results and preparing formatting . . .`"
-    )
-    results = spd.results.dict()
-
-    await new_msg.edit(
-        WWW.SpeedTest.format(
-            start=results["timestamp"],
-            ping=results["ping"],
-            download=SpeedConvert(results["download"]),
-            upload=SpeedConvert(results["upload"]),
-            isp=results["client"]["isp"],
+        await message.delete()
+    except Exception:
+        pass
+    try:
+        results = await asyncio.to_thread(_run_speedtest)
+        await status.edit_text(
+            WWW.SpeedTest.format(
+                start=results["timestamp"],
+                ping=results["ping"],
+                download=SpeedConvert(results["download"]),
+                upload=SpeedConvert(results["upload"]),
+                isp=results["client"].get("isp", "Unknown"),
+            )
         )
-    )
-
+    except Exception as exc:
+        await status.edit_text(f"Speed test failed: {type(exc).__name__}: {str(exc)[:250]}")
 
 
 @Client.on_message(
@@ -79,7 +72,7 @@ async def pingme(client: Client, message: Message):
     await xx.edit("**80% ████████▒▒**")
     await xx.edit("**100% ██████████**")
     end = datetime.now()
-    duration = (end - start).microseconds / 1000
+    duration = (end - start).total_seconds() * 1000
     await xx.edit(
         f"❏ **╰☞ 𝗣𝗢𝗡𝗚™╮**\n"
         f"├• **╰☞** - `%sms`\n"
