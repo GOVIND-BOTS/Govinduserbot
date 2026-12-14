@@ -168,26 +168,18 @@ async def resize_media(media: str, video: bool, fast_forward: bool) -> str:
     os.remove(media)
     return resized_photo
 
-def get_text(message: Message) -> [None, str]:
-    """Extract Text From Commands"""
-    text_to_return = message.text
-    if message.text is None:
-        return None
-    if " " in text_to_return:
-        try:
-            return message.text.split(None, 1)[1]
-        except IndexError:
-            return None
-    else:
-        return None
+def get_text(message: Message):
+    """Extract the text following a command, if present."""
+    text_to_return = message.text or message.caption or ""
+    parts = text_to_return.split(None, 1)
+    return parts[1].strip() if len(parts) > 1 else None
+
 
 def get_arg(message: Message):
-    msg = message.text
-    msg = msg.replace(" ", "", 1) if msg[1] == " " else msg
-    split = msg[1:].replace("\n", " \n").split(" ")
-    if " ".join(split[1:]).strip() == "":
-        return ""
-    return " ".join(split[1:])
+    text_to_return = message.text or message.caption or ""
+    parts = text_to_return.split(None, 1)
+    return parts[1].strip() if len(parts) > 1 else ""
+
 
 @Client.on_message(filters.command(["tikel", "kang", "steal"], ".") & filters.me)
 async def kang(client: Client, message: Message):
