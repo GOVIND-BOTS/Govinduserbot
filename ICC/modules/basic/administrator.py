@@ -15,6 +15,15 @@ admins_in_chat = {}
 from ICC.modules.help import add_command_help
 from ICC.modules.basic.profile import extract_user, extract_userid, extract_user_and_reason
 
+
+async def _has_admin_right(client, chat_id, right):
+    try:
+        member = await client.get_chat_member(chat_id, client.me.id)
+    except Exception:
+        return False
+    privileges = getattr(member, "privileges", None)
+    return bool(getattr(privileges, right, False))
+
 async def extract_user_and_reason(message, sender_chat=False):
     args = message.text.strip().split()
     text = message.text
@@ -86,9 +95,9 @@ unmute_permissions = ChatPermissions(
     filters.group & filters.command(["setchatphoto", "setgpic"], ".") & filters.me
 )
 async def set_chat_photo(client: Client, message: Message):
-    zuzu = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
-    can_change_admin = zuzu.can_change_info
-    can_change_member = message.chat.permissions.can_change_info
+    member = await client.get_chat_member(message.chat.id, client.me.id)
+    can_change_admin = getattr(getattr(member, "privileges", None), "can_change_info", False)
+    can_change_member = getattr(message.chat.permissions, "can_change_info", False)
     if not (can_change_admin or can_change_member):
         return await message.edit_text("You don't have enough permission")
     if message.reply_to_message:
@@ -97,6 +106,7 @@ async def set_chat_photo(client: Client, message: Message):
                 message.chat.id, photo=message.reply_to_message.photo.file_id
             )
             return
+        return await message.edit_text("Reply to a photo to set it.")
     else:
         await message.edit_text("Reply to a photo to set it !")
 
@@ -106,8 +116,7 @@ async def set_chat_photo(client: Client, message: Message):
 async def member_ban(client: Client, message: Message):
     user_id, reason = await extract_user_and_reason(message, sender_chat=True)
     rd = await message.edit_text("`Processing...`")
-    bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
-    if not bot.can_restrict_members:
+    if not await _has_admin_right(client, message.chat.id, "can_restrict_members"):
         return await rd.edit("I don't have enough permissions")
     if not user_id:
         return await rd.edit("I can't find that user.")
@@ -169,8 +178,7 @@ async def pin_message(client: Client, message):
     if not message.reply_to_message:
         return await message.edit_text("Reply to a message to pin/unpin it.")
     rd = await message.edit_text("`Processing...`")
-    bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
-    if not bot.can_pin_messages:
+    if not await _has_admin_right(client, message.chat.id, "can_pin_messages"):
         return await rd.edit("I don't have enough permissions")
     r = message.reply_to_message
     if message.command[0][0] == "u":
@@ -268,8 +276,7 @@ async def promotte(client: Client, message: Message):
     if not user_id:
         return await rd.edit("I can't find that user.")
     umention = (await client.get_users(user_id)).mention
-    bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
-    if not bot.can_promote_members:
+    if not await _has_admin_right(client, message.chat.id, "can_promote_members"):
         return await rd.edit("I don't have enough permissions")
     if message.command[0][0] == "f":
         await message.chat.promote_member(
