@@ -114,30 +114,26 @@ async def afk_unset(bot: Client, message: Message):
 
     await message.delete()
 
-if AFK:
-   @Client.on_message(filters.me, group=3)
-   async def auto_afk_unset(bot: Client, message: Message):
-       global AFK, AFK_TIME, AFK_REASON, USERS, GROUPS
+@Client.on_message(filters.me & ~filters.service, group=3)
+async def auto_afk_unset(bot: Client, message: Message):
+    global AFK, AFK_TIME, AFK_REASON, USERS, GROUPS
 
-       if AFK:
-           last_seen = subtract_time(datetime.now(), AFK_TIME).replace("ago", "").strip()
-           reply = await message.reply(
-               f"`While you were away (for {last_seen}), you received {sum(USERS.values()) + sum(GROUPS.values())} "
-               f"messages from {len(USERS) + len(GROUPS)} chats`"
-           )
-           AFK = False
-           AFK_TIME = ""
-           AFK_REASON = ""
-           USERS = {}
-           GROUPS = {}
-           await asyncio.sleep(5)
-           await reply.delete()
+    if not AFK:
+        return
 
-
-add_command_help(
-    "afk",
-    [
-        [".afk", "Activates AFK mode with reason as anything after .afk\nUsage: ```.afk <reason>```"],
-        ["!afk", "Deactivates AFK mode."],
-    ],
-)
+    last_seen = subtract_time(datetime.now(), AFK_TIME).replace("ago", "").strip()
+    reply = await message.reply_text(
+        f"`While you were away (for {last_seen}), you received "
+        f"{sum(USERS.values()) + sum(GROUPS.values())} messages "
+        f"from {len(USERS) + len(GROUPS)} chats.`"
+    )
+    AFK = False
+    AFK_TIME = ""
+    AFK_REASON = ""
+    USERS = {}
+    GROUPS = {}
+    await asyncio.sleep(5)
+    try:
+        await reply.delete()
+    except Exception:
+        pass
