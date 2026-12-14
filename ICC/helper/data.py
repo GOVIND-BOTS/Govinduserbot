@@ -1,4 +1,5 @@
 from pyrogram.types import InlineKeyboardButton, WebAppInfo
+from pyrogram.raw.types import KeyboardButtonStyle
 
 class Data:
 
@@ -9,4 +10,4 @@ class Data:
         .replace("]", "")
         .replace("'", "")
     )
-    reopen = [[InlineKeyboardButton("Re-Open", callback_data="reopen")]]
+    reopen = [[InlineKeyboardButton("RE-OPEN", callback_data="reopen", style=KeyboardButtonStyle(bg_primary=True))]]
