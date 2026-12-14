@@ -28,6 +28,12 @@ async def extract_userid(message, text: str):
     except ValueError:
         pass
 
+    # A text-mention entity carries the exact user object even when there is no username.
+    for entity in (message.entities or []):
+        mentioned_user = getattr(entity, "user", None)
+        if mentioned_user is not None:
+            return mentioned_user.id
+
     client = message._client
     try:
         user = await client.get_users(text)
@@ -157,7 +163,10 @@ async def set_pfp(client: Client, message: Message):
         and replied.media
         and (
             replied.photo
-            or (replied.document and "image" in replied.document.mime_type)
+            or (
+                replied.document
+                and "image" in (getattr(replied.document, "mime_type", "") or "")
+            )
         )
     ):
         await client.download_media(message=replied, file_name=profile_photo)
