@@ -145,22 +145,24 @@ async def get_id(bot: Client, message: Message):
             user_id = rep.from_user.id
 
     if user_id:
-        if rep.forward_from:
-            user_detail = (
-                f"**Forwarded User ID**: `{message.reply_to_message.forward_from.id}`\n"
-            )
-        else:
-            user_detail = f"**User ID**: `{message.reply_to_message.from_user.id}`\n"
-        user_detail += f"**Message ID**: `{message.reply_to_message.id}`"
+        sender_id = (
+            rep.forward_from.id if rep.forward_from
+            else rep.from_user.id if rep.from_user
+            else rep.sender_chat.id if rep.sender_chat
+            else None
+        )
+        user_detail = f"**User ID**: `{sender_id}`\n" if sender_id else ""
+        user_detail += f"**Message ID**: `{rep.id}`"
         await message.edit(user_detail)
     elif file_id:
-        if rep.forward_from:
-            user_detail = (
-                f"**Forwarded User ID**: `{message.reply_to_message.forward_from.id}`\n"
-            )
-        else:
-            user_detail = f"**User ID**: `{message.reply_to_message.from_user.id}`\n"
-        user_detail += f"**Message ID**: `{message.reply_to_message.id}`\n\n"
+        sender_id = (
+            rep.forward_from.id if rep.forward_from
+            else rep.from_user.id if rep.from_user
+            else rep.sender_chat.id if rep.sender_chat
+            else None
+        )
+        user_detail = f"**Sender ID**: `{sender_id}`\n" if sender_id else ""
+        user_detail += f"**Message ID**: `{rep.id}`\n\n"
         user_detail += file_id
         await message.edit(user_detail)
 
