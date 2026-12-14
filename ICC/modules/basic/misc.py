@@ -64,7 +64,7 @@ async def repo(bot: Client, message: Message):
     await asyncio.sleep(1)
     await message.edit("Fetching Source Code.....")
     await asyncio.sleep(1)
-    await message.edit("Here is repo: \n\n\nhttps://github.com/itz-icc/ICC-UserBot\nFork & Give an ⭐")
+    await message.edit(f"Here is the ICC USERBOT source code:\n{REPO_URL}\nGive the repository a ⭐")
 
 
 @Client.on_message(filters.command("creator", ".") & filters.me)
@@ -125,7 +125,7 @@ async def get_id(bot: Client, message: Message):
             file_id += "**File Type**: `Voice Note`"
 
         elif rep.video_note:
-            file_id = f"**File ID**: `{rep.animation.file_id}`\n"
+            file_id = f"**File ID**: `{rep.video_note.file_id}`\n"
             file_id += "**File Type**: `Video Note`"
 
         elif rep.location:
