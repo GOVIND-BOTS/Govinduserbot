@@ -1,6 +1,6 @@
 from pyrogram import Client, enums, filters
 from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup
-from pyrogram.raw.types import KeyboardButtonStyle
+from pyrogram.types import KeyboardButtonStyle
 
 from ICC import CMD_HELP, ids, app
 from config import OWNER_ID
