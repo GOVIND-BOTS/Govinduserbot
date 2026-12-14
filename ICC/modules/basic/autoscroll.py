@@ -3,25 +3,25 @@ from pyrogram.types import Message
 
 from ICC.modules.help import add_command_help
 
-the_regex = r"^r\/([^\s\/])+"
 
-f = filters.chat([])
+AUTO_READ_CHATS = set()
 
-if f:
-   @Client.on_message(f)
-   async def auto_read(bot: Client, message: Message):
-       await bot.read_history(message.chat.id)
-       message.continue_propagation()
+
+@Client.on_message(filters.incoming & ~filters.service, group=10)
+async def auto_read(bot: Client, message: Message):
+    if message.chat and message.chat.id in AUTO_READ_CHATS:
+        await bot.read_history(message.chat.id)
 
 
 @Client.on_message(filters.command("autoscroll", ".") & filters.me)
 async def add_to_auto_read(bot: Client, message: Message):
-    if message.chat.id in f:
-        f.remove(message.chat.id)
-        await message.edit("Autoscroll deactivated")
+    chat_id = message.chat.id
+    if chat_id in AUTO_READ_CHATS:
+        AUTO_READ_CHATS.discard(chat_id)
+        await message.edit("Autoscroll deactivated.")
     else:
-        f.add(message.chat.id)
-        await message.edit("Autoscroll activated")
+        AUTO_READ_CHATS.add(chat_id)
+        await message.edit("Autoscroll activated.")
 
 
 add_command_help(
@@ -29,8 +29,7 @@ add_command_help(
     [
         [
             ".autoscroll",
-            "Send .autoscroll in any chat to automatically read all sent messages until you call "
-            "autoscroll again. This is useful if you have Telegram open on another screen.",
+            "Toggle automatic read receipts for the current chat.",
         ],
     ],
 )
