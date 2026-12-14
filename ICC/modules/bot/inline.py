@@ -6,7 +6,7 @@ from sys import version as pyver
 from pyrogram import Client
 from pyrogram import __version__ as pyrover
 from pyrogram.enums import ParseMode
-from pyrogram.raw.types import KeyboardButtonStyle
+from pyrogram.types import KeyboardButtonStyle
 from pyrogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
