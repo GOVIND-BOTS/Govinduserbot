@@ -151,8 +151,7 @@ async def member_ban(client: Client, message: Message):
 async def member_unban(client: Client, message: Message):
     reply = message.reply_to_message
     rd = await message.edit_text("`Processing...`")
-    bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
-    if not bot.can_restrict_members:
+    if not await _has_admin_right(client, message.chat.id, "can_restrict_members"):
         return await rd.edit("I don't have enough permissions")
     if reply and reply.sender_chat and reply.sender_chat != message.chat.id:
         return await rd.edit("You cannot unban a channel")
@@ -254,7 +253,7 @@ async def kick_user(client: Client, message: Message):
     msg = f"""
 **Kicked User:** {mention}
 **Kicked By:** {message.from_user.mention if message.from_user else 'Anon'}"""
-    if message.command[0][0] == "d":
+    if message.command[0][0] == "d" and message.reply_to_message:
         await message.reply_to_message.delete()
     if reason:
         msg += f"\n**Reason:** `{reason}`"
@@ -318,8 +317,7 @@ async def demote(client: Client, message: Message):
         return await rd.edit("I can't find that user.")
     if user_id == client.me.id:
         return await rd.edit("I can't demote myself.")
-    bot = (await client.get_chat_member(message.chat.id, client.me.id)).privileges
-    if not bot.can_promote_members:
+    if not await _has_admin_right(client, message.chat.id, "can_promote_members"):
         return await rd.edit("I don't have enough permissions")
     await message.chat.promote_member(
         user_id,
