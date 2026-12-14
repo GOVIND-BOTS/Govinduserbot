@@ -1580,17 +1580,20 @@ async def squ_animation(client: Client, message: Message):
 
 
 
-# Harmless fun commands ported from the supplied Telethon snippet.
-@Client.on_message(filters.command(list(ANIMOJI_FRAMES), ".") & filters.me)
-async def animoji_rotations(client: Client, message: Message):
-    command = (message.command[0] if getattr(message, "command", None) else "").lower()
-    frames = ANIMOJI_FRAMES.get(command)
-    if not frames:
-        return
-    # Keep the original rotating-text feel while avoiding excessive edit requests.
-    repeats = 12 if command in {"think", "lmao", "nothappy", "clock", "earth", "moon", "tmoon", "anim", "theart"} else 6
-    delay = 0.35 if command == "nothappy" else (0.5 if command in {"fnl", "gsg"} else 0.2)
-    await _play_icc_animation(message, frames * repeats, delay=delay)
+# Optional animoji commands. The frame map is not present in this module,
+# so keep this feature disabled instead of crashing the whole module at import.
+ANIMOJI_FRAMES = globals().get("ANIMOJI_FRAMES", {})
+
+if ANIMOJI_FRAMES:
+    @Client.on_message(filters.command(list(ANIMOJI_FRAMES), ".") & filters.me)
+    async def animoji_rotations(client: Client, message: Message):
+        command = (message.command[0] if getattr(message, "command", None) else "").lower()
+        frames = ANIMOJI_FRAMES.get(command)
+        if not frames:
+            return
+        repeats = 12 if command in {"think", "lmao", "nothappy", "clock", "earth", "moon", "tmoon", "anim", "theart"} else 6
+        delay = 0.35 if command == "nothappy" else (0.5 if command in {"fnl", "gsg"} else 0.2)
+        await _play_icc_animation(message, frames * repeats, delay=delay)
 
 @Client.on_message(filters.command("ccry", ".") & filters.me)
 async def ccry_animation(client: Client, message: Message):
