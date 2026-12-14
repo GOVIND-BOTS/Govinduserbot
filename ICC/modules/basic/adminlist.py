@@ -66,7 +66,7 @@ async def adminlist(client: Client, message: Message):
             toolong = True
     teks += "╘══「 Total {} Admins 」".format(totaladmins)
     if toolong:
-        await message.reply(message.chat.id, teks, reply_to_message_id=replyid)
+        await client.send_message(message.chat.id, teks, reply_to_message_id=replyid)
     else:
         await message.edit(teks)
 
