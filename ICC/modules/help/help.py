@@ -1,5 +1,6 @@
 from pyrogram import Client, enums, filters
 from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup
+from pyrogram.raw.types import KeyboardButtonStyle
 
 from ICC import CMD_HELP, ids, app
 from config import OWNER_ID
@@ -10,6 +11,7 @@ def _owner_button():
     return InlineKeyboardButton(
         "OWNER",
         url=f"tg://user?id={OWNER_ID}" if OWNER_ID else "https://t.me/govindofficialmp",
+        style=KeyboardButtonStyle(bg_success=True),
     )
 
 
@@ -22,25 +24,25 @@ def _help_keyboard(page=0):
     rows = []
     for index in range(0, len(current), 2):
         left = current[index]
-        row = [InlineKeyboardButton(f"✦ {left.upper()}", callback_data=f"help_module:{left}")]
+        row = [InlineKeyboardButton(f"✦ {left.upper()}", callback_data=f"help_module:{left}", style=KeyboardButtonStyle(bg_primary=True))]
         if index + 1 < len(current):
             right = current[index + 1]
-            row.append(InlineKeyboardButton(f"✦ {right.upper()}", callback_data=f"help_module:{right}"))
+            row.append(InlineKeyboardButton(f"✦ {right.upper()}", callback_data=f"help_module:{right}", style=KeyboardButtonStyle(bg_primary=True)))
         rows.append(row)
 
     nav = []
     if page > 0:
-        nav.append(InlineKeyboardButton("‹ PREVIOUS", callback_data=f"help_page:{page-1}"))
+        nav.append(InlineKeyboardButton("‹ PREVIOUS", callback_data=f"help_page:{page-1}", style=KeyboardButtonStyle(bg_primary=True)))
     nav.append(InlineKeyboardButton(f"{page+1}/{total_pages}", callback_data=f"help_page:{page}"))
     if page + 1 < total_pages:
-        nav.append(InlineKeyboardButton("NEXT ›", callback_data=f"help_page:{page+1}"))
+        nav.append(InlineKeyboardButton("NEXT ›", callback_data=f"help_page:{page+1}", style=KeyboardButtonStyle(bg_primary=True)))
     rows.append(nav)
     rows.append([
         _owner_button(),
-        InlineKeyboardButton("SUPPORT", url="https://t.me/GOVIND_BOTS"),
-        InlineKeyboardButton("UPDATES", url="https://t.me/govindofficialmp"),
+        InlineKeyboardButton("SUPPORT", url="https://t.me/GOVIND_BOTS", style=KeyboardButtonStyle(bg_primary=True)),
+        InlineKeyboardButton("UPDATES", url="https://t.me/govindofficialmp", style=KeyboardButtonStyle(bg_primary=True)),
     ])
-    rows.append([InlineKeyboardButton("CLOSE", callback_data="help_close")])
+    rows.append([InlineKeyboardButton("CLOSE", callback_data="help_close", style=KeyboardButtonStyle(bg_danger=True))])
     return InlineKeyboardMarkup(rows)
 
 
