@@ -19,28 +19,21 @@ profile_photo = "cache/pfp.jpg"
 
 
 async def extract_userid(message, text: str):
-    def is_int(text: str):
-        try:
-            int(text)
-        except ValueError:
-            return False
-        return True
-
-    text = text.strip()
-
-    if is_int(text):
+    """Resolve a numeric ID, username, or mention without assuming entities exist."""
+    text = str(text or "").strip()
+    if not text:
+        return None
+    try:
         return int(text)
+    except ValueError:
+        pass
 
-    entities = message.entities
-    app = message._client
-    if len(entities) < 2:
-        return (await app.get_users(text)).id
-    entity = entities[1]
-    if entity.type == "mention":
-        return (await app.get_users(text)).id
-    if entity.type == "text_mention":
-        return entity.user.id
-    return None
+    client = message._client
+    try:
+        user = await client.get_users(text)
+        return user.id if user else None
+    except Exception:
+        return None
 
 
 async def extract_user_and_reason(message, sender_chat=False):
@@ -89,7 +82,7 @@ async def unblock_user_func(client: Client, message: Message):
     user_id = await extract_user(message)
     tex = await message.reply_text("`Processing . . .`")
     if not user_id:
-        return await message.edit(
+        return await tex.edit_text(
             "Provide User ID/Username or reply to user message to unblock."
         )
     if user_id == client.me.id:
