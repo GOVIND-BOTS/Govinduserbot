@@ -203,13 +203,13 @@ async def kang(client: Client, message: Message):
     if replied and replied.media:
         if replied.photo:
             resize = True
-        elif replied.document and "image" in replied.document.mime_type:
+        elif replied.document and "image" in (replied.document.mime_type or "").lower():
             resize = True
             replied.document.file_name
-        elif replied.document and "tgsticker" in replied.document.mime_type:
+        elif replied.document and "tgsticker" in (replied.document.mime_type or "").lower():
             is_anim = True
             replied.document.file_name
-        elif replied.document and "video" in replied.document.mime_type:
+        elif replied.document and "video" in (replied.document.mime_type or "").lower():
             resize = True
             is_video = True
             ff_vid = True
@@ -409,7 +409,10 @@ async def kang(client: Client, message: Message):
 
 
 async def get_response(message, client):
-    return [x async for x in client.get_chat_history("Stickers", limit=1)][0].text
+    history = [item async for item in client.get_chat_history("Stickers", limit=1)]
+    if not history:
+        return ""
+    return history[0].text or history[0].caption or ""
 
 
 @Client.on_message(filters.command(["packinfo", "stickerinfo"], ".") & filters.me)
@@ -475,14 +478,17 @@ async def tinying(client: Client, message: Message):
         return await message.edit_text("**Please Reply To Sticker Message!**")
     tex = await message.edit_text("`Processing . . .`")
     ik = await client.download_media(reply)
+    if not ik or not os.path.isfile(ik):
+        return await tex.edit("Could not download the replied media.")
     im1 = Image.open("cache/blank.png")
     if ik.endswith(".tgs"):
         await client.download_media(reply, "man.tgs")
         await bash("lottie_convert.py man.tgs json.json")
-        json = open("json.json", "r")
-        jsn = json.read()
+        with open("json.json", "r", encoding="utf-8") as json_file:
+            jsn = json_file.read()
         jsn = jsn.replace("512", "2000")
-        ("json.json", "w").write(jsn)
+        with open("json.json", "w", encoding="utf-8") as json_file:
+            json_file.write(jsn)
         await bash("lottie_convert.py json.json man.tgs")
         file = "man.tgs"
         os.remove("json.json")
