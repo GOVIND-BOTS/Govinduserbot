@@ -1,7 +1,7 @@
 from pyrogram import Client, enums, filters
 from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup
 
-from ICC import CMD_HELP, ids
+from ICC import CMD_HELP, ids, app
 from config import OWNER_ID
 from ICC.helper.PyroHelpers import ReplyCheck
 
@@ -43,6 +43,38 @@ def _help_keyboard(page=0):
     rows.append([InlineKeyboardButton("CLOSE", callback_data="help_close")])
     return InlineKeyboardMarkup(rows)
 
+
+
+async def _reply_long(message, text, parse_mode=enums.ParseMode.MARKDOWN):
+    """Send long help text in Telegram-safe chunks without dropping lines."""
+    limit = 3500
+    chunks = []
+    current = ""
+    for line in str(text).splitlines(keepends=True):
+        while len(line) > limit:
+            if current:
+                chunks.append(current)
+                current = ""
+            chunks.append(line[:limit])
+            line = line[limit:]
+        if len(current) + len(line) > limit:
+            if current:
+                chunks.append(current)
+            current = line
+        else:
+            current += line
+    if current:
+        chunks.append(current)
+    if not chunks:
+        chunks = [""]
+    sent = None
+    for chunk in chunks:
+        sent = await message.reply_text(
+            chunk,
+            parse_mode=parse_mode,
+            disable_web_page_preview=True,
+        )
+    return sent
 
 def _help_menu_text():
     return (
@@ -165,21 +197,13 @@ async def module_help(client: Client, message: Message):
             if not query:
                 return await message.reply_text("Usage: .help search <word>")
             text = _search_text(query, _search_help(query))
-            await message.reply_text(
-                text,
-                parse_mode=enums.ParseMode.MARKDOWN,
-                disable_web_page_preview=True,
-            )
+            await _reply_long(message, text)
             await message.delete()
             return
 
         module = next((name for name in CMD_HELP if _normalize(name) == _normalize(help_arg)), None)
         if module:
-            await message.reply_text(
-                _module_text(module),
-                parse_mode=enums.ParseMode.MARKDOWN,
-                disable_web_page_preview=True,
-            )
+            await _reply_long(message, _module_text(module))
             await message.delete()
             return
 
@@ -198,11 +222,7 @@ async def module_help(client: Client, message: Message):
                 )
             text = _search_text(help_arg, results)
 
-        await message.reply_text(
-            text,
-            parse_mode=enums.ParseMode.MARKDOWN,
-            disable_web_page_preview=True,
-        )
+        await _reply_long(message, text)
         await message.delete()
     except Exception as exc:
         await message.reply_text(
