@@ -20,10 +20,27 @@ ids = []
 if OWNER_ID and OWNER_ID not in SUDO_USERS:
     SUDO_USERS.append(OWNER_ID)
 
-if not API_ID or not API_HASH:
-    raise RuntimeError("API_ID and API_HASH are required. Set both in hosting environment.")
-if not BOT_TOKEN:
-    raise RuntimeError("BOT_TOKEN is missing. Set it in hosting environment.")
+# Log presence only; never print API hashes, bot tokens, or session strings.
+_required_config = {
+    "API_ID": bool(API_ID),
+    "API_HASH": bool(API_HASH),
+    "BOT_TOKEN": bool(BOT_TOKEN),
+}
+print(
+    "[CONFIG CHECK] "
+    + " | ".join(
+        f"{name}={'OK' if is_set else 'MISSING/EMPTY'}"
+        for name, is_set in _required_config.items()
+    )
+)
+
+_missing_config = [name for name, is_set in _required_config.items() if not is_set]
+if _missing_config:
+    raise RuntimeError(
+        "Missing/empty Railway environment variable(s): "
+        + ", ".join(_missing_config)
+        + ". Add them to the active Railway service/environment and redeploy."
+    )
 
 app = Client(
     name="app",
