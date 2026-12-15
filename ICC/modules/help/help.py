@@ -2,7 +2,7 @@ from pyrogram import Client, enums, filters
 from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup
 from pyrogram.types import KeyboardButtonStyle
 
-from ICC import CMD_HELP, ids, app
+from ICC import CMD_HELP, ids, app, SUDO_USER
 from config import OWNER_ID
 from ICC.helper.PyroHelpers import ReplyCheck
 
@@ -194,7 +194,7 @@ async def _send_help(client, message):
         )
 
 
-@Client.on_message(filters.command(["help", "helpme"], ".") & filters.me)
+@Client.on_message(filters.command(["help", "helpme"], ".") & (filters.me | filters.user(SUDO_USER)))
 async def module_help(client: Client, message: Message):
     help_arg = " ".join(message.command[1:]).strip() if len(message.command) > 1 else ""
     if not help_arg:
