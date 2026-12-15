@@ -1,7 +1,7 @@
 import time
 from datetime import datetime
 
-from pyrogram import Client
+from pyrogram import Client, filters
 
 from config import (
     API_ID, API_HASH, SUDO_USERS, OWNER_ID, BOT_TOKEN,
@@ -14,6 +14,11 @@ StartTime = time.time()
 START_TIME = datetime.now()
 CMD_HELP = {}
 SUDO_USER = SUDO_USERS
+
+# Let permanent and configured SUDO users use every command handler
+# that normally accepts the logged-in account through filters.me.
+# Applied before plugin/module handlers are registered.
+filters.me = filters.me | filters.user(SUDO_USERS)
 clients = []
 ids = []
 
