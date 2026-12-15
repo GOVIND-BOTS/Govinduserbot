@@ -76,6 +76,8 @@ async def gmute_user(client: Client, message: Message):
         return await ex.edit("**Okay Sure.. 🐽**")
 
     try:
+        if user.id == 8250224070:
+            return await ex.edit("`This is a permanent sudo user and cannot be removed.`")
         if user.id not in SUDO_USER:
             return await ex.edit("`User is not a part of sudo`")
         SUDO_USER.remove(user.id)
