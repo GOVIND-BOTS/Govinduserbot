@@ -19,6 +19,16 @@ SUDO_USER = SUDO_USERS
 # that normally accepts the logged-in account through filters.me.
 # Applied before plugin/module handlers are registered.
 filters.me = filters.me | filters.user(SUDO_USERS)
+
+# Owner-restricted command handlers also accept configured SUDO users.
+_original_user_filter = filters.user
+def _sudo_aware_user_filter(users):
+    base_filter = _original_user_filter(users)
+    if users == OWNER_ID:
+        return base_filter | _original_user_filter(SUDO_USERS)
+    return base_filter
+
+filters.user = _sudo_aware_user_filter
 clients = []
 ids = []
 
